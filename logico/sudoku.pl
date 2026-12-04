@@ -96,7 +96,6 @@ tabuleiro(cst13, [[5,0,0,0,0,0,0,0,0],
 
 
 
-
 % Relaciona a grade, a linha L, a coluna C e o valor V da célula.
 % Funciona nos dois sentidos: com L e C livres, enumera todas as células.
 % [RELAÇÃO / VARIÁVEIS LÓGICAS] Não há entrada nem saída fixas: o argumento
@@ -203,7 +202,6 @@ resposta_valida(Original, Resposta) :-
 
 
 
-
 % Troca uma célula vazia (0) por uma variável lógica livre;
 % uma pista continua com o mesmo valor.
 % [VARIÁVEIS LÓGICAS] O _ é uma incógnita sem valor, que as restrições e o
@@ -235,7 +233,6 @@ solucao(Grade, Solucao) :-
     labeling([ff], Celulas).
 
 
-
 % Imprime a grade linha a linha, com um separador horizontal
 % depois das linhas 3 e 6 para destacar os blocos 3x3.
 imprimir(Grade) :-
@@ -248,3 +245,214 @@ imprimir(Grade) :-
 % [UNIFICAÇÃO] A cabeça [A,B,...,I] separa os 9 valores da linha de uma só vez.
 imprimir_linha([A,B,C,D,E,F,G,H,I]) :-
     format("~w ~w ~w | ~w ~w ~w | ~w ~w ~w~n", [A,B,C,D,E,F,G,H,I]).
+
+
+/* ============================================================
+   CONSULTAS (adaptadas dos casos de teste da Etapa 02)
+   ============================================================
+
+Variáveis iniciadas com _ (_G, _S, ...) não aparecem na resposta;
+os tabuleiros são mostrados pelo predicado imprimir/1.
+Formato dos conflitos: erro(Digito, L1, C1, L2, C2).
+
+------------------------------------------------------------
+CONSULTA 1 - CST-01: tabuleiro inicial válido
+------------------------------------------------------------
+?- tabuleiro(cst01, _G), valido(_G), imprimir(_G).
+
+Resultado esperado:
+5 3 0 | 0 7 0 | 0 0 0
+6 0 0 | 1 9 5 | 0 0 0
+0 9 8 | 0 0 0 | 0 6 0
+------+-------+------
+8 0 0 | 0 6 0 | 0 0 3
+4 0 0 | 8 0 3 | 0 0 1
+7 0 0 | 0 2 0 | 0 0 6
+------+-------+------
+0 6 0 | 0 0 0 | 2 8 0
+0 0 0 | 4 1 9 | 0 0 5
+0 0 0 | 0 8 0 | 0 7 9
+true.
+
+Explicação: negação por falha. A grade é válida porque o Prolog não
+consegue provar nenhum conflito; as células vazias (0) são ignoradas.
+
+------------------------------------------------------------
+CONSULTA 2 - CST-02: tabuleiro completo e válido
+------------------------------------------------------------
+?- tabuleiro(cst02, _G), valido(_G), completo(_G), imprimir(_G).
+
+Resultado esperado:
+5 3 4 | 6 7 8 | 9 1 2
+6 7 2 | 1 9 5 | 3 4 8
+1 9 8 | 3 4 2 | 5 6 7
+------+-------+------
+8 5 9 | 7 6 1 | 4 2 3
+4 2 6 | 8 5 3 | 7 9 1
+7 1 3 | 9 2 4 | 8 5 6
+------+-------+------
+9 6 1 | 5 3 7 | 2 8 4
+2 8 7 | 4 1 9 | 6 3 5
+3 4 5 | 2 8 6 | 1 7 9
+true.
+
+Explicação: conjunção de duas relações sobre a mesma grade. Não há
+conflitos nem células com 0, então valido e completo são satisfeitos.
+
+------------------------------------------------------------
+CONSULTA 3 - CST-03: resolver o tabuleiro clássico
+------------------------------------------------------------
+?- tabuleiro(cst01, _G), solucao(_G, _S), tabuleiro(cst02, _S), imprimir(_S).
+
+Resultado esperado:
+5 3 4 | 6 7 8 | 9 1 2
+6 7 2 | 1 9 5 | 3 4 8
+1 9 8 | 3 4 2 | 5 6 7
+------+-------+------
+8 5 9 | 7 6 1 | 4 2 3
+4 2 6 | 8 5 3 | 7 9 1
+7 1 3 | 9 2 4 | 8 5 6
+------+-------+------
+9 6 1 | 5 3 7 | 2 8 4
+2 8 7 | 4 1 9 | 6 3 5
+3 4 5 | 2 8 6 | 1 7 9
+true.
+
+Explicação: solucao encontra os valores por restrições e backtracking
+(labeling). tabuleiro(cst02, _S) unifica a solução com o fato do CST-02.
+
+------------------------------------------------------------
+CONSULTA 4 - CST-04: uma única célula vazia
+------------------------------------------------------------
+?- tabuleiro(cst04, _G), solucao(_G, _S), celula(_S, 5, 5, V).
+
+Resultado esperado:
+V = 5.
+
+Explicação: a propagação das restrições já reduz a célula (5,5) a um único
+valor; celula devolve só o valor da posição pedida.
+
+------------------------------------------------------------
+CONSULTA 5 - CST-06: linha inteira vazia
+------------------------------------------------------------
+?- tabuleiro(cst06, _G), solucao(_G, _S), nth1(6, _S, Linha6).
+
+Resultado esperado:
+Linha6 = [7,1,3,9,2,4,8,5,6].
+
+Explicação: cada célula da linha 6 é a mesma variável da coluna e do bloco;
+as restrições de coluna e bloco determinam os nove valores.
+
+------------------------------------------------------------
+CONSULTA 6 - CST-07: resposta correta fornecida
+------------------------------------------------------------
+?- tabuleiro(cst01, _O), tabuleiro(cst02, _R), resposta_valida(_O, _R), imprimir(_R).
+
+Resultado esperado:
+5 3 4 | 6 7 8 | 9 1 2
+6 7 2 | 1 9 5 | 3 4 8
+1 9 8 | 3 4 2 | 5 6 7
+------+-------+------
+8 5 9 | 7 6 1 | 4 2 3
+4 2 6 | 8 5 3 | 7 9 1
+7 1 3 | 9 2 4 | 8 5 6
+------+-------+------
+9 6 1 | 5 3 7 | 2 8 4
+2 8 7 | 4 1 9 | 6 3 5
+3 4 5 | 2 8 6 | 1 7 9
+true.
+
+Explicação: a resposta está completa, respeita as pistas (pista_ok usa
+unificação e corte) e não tem conflitos.
+
+------------------------------------------------------------
+CONSULTA 7 - CST-08: resposta incorreta fornecida
+------------------------------------------------------------
+?- tabuleiro(cst01, _O), tabuleiro(cst08, _R), \+ resposta_valida(_O, _R),
+   imprimir(_R), erros(_R, Lista).
+
+Resultado esperado:
+5 3 4 | 6 7 8 | 9 1 2
+6 7 2 | 1 9 5 | 3 4 3
+1 9 8 | 3 4 2 | 5 6 7
+------+-------+------
+8 5 9 | 7 6 1 | 4 2 3
+4 2 6 | 8 5 3 | 7 9 1
+7 1 3 | 9 2 4 | 8 5 6
+------+-------+------
+9 6 1 | 5 3 7 | 2 8 4
+2 8 7 | 4 1 9 | 6 3 5
+3 4 5 | 2 8 6 | 1 7 9
+Lista = [erro(3,2,7,2,9),erro(3,2,9,4,9)].
+
+Explicação: a resposta é rejeitada; o findall usa backtracking para achar
+os dois conflitos do 3 em (2,9): na linha 2 e na coluna 9.
+
+------------------------------------------------------------
+CONSULTA 8 - CST-09: bloco central vazio
+------------------------------------------------------------
+?- tabuleiro(cst09, _G), solucao(_G, _S), blocos(_S, _B), nth1(5, _B, Centro).
+
+Resultado esperado:
+Centro = [7,6,1,8,5,3,9,2,4].
+
+Explicação: as linhas e colunas que atravessam o bloco central determinam
+seus valores; blocos (recursivo) separa a solução nos 9 blocos 3x3.
+
+------------------------------------------------------------
+CONSULTA 9 - CST-12: conflito já nas pistas
+------------------------------------------------------------
+?- tabuleiro(cst12, _G), imprimir(_G), erros(_G, Lista), \+ solucao(_G, _).
+
+Resultado esperado:
+5 5 0 | 0 7 0 | 0 0 0
+6 0 0 | 1 9 5 | 0 0 0
+0 9 8 | 0 0 0 | 0 6 0
+------+-------+------
+8 0 0 | 0 6 0 | 0 0 3
+4 0 0 | 8 0 3 | 0 0 1
+7 0 0 | 0 2 0 | 0 0 6
+------+-------+------
+0 6 0 | 0 0 0 | 2 8 0
+0 0 0 | 4 1 9 | 0 0 5
+0 0 0 | 0 8 0 | 0 7 9
+Lista = [erro(5,1,1,1,2)].
+
+Explicação: o 5 se repete em (1,1) e (1,2). Como all_distinct não pode
+ser satisfeito, solucao falha: a falha da prova é o "sem solução".
+
+------------------------------------------------------------
+CONSULTA 10 - CST-13: múltiplas soluções
+------------------------------------------------------------
+?- tabuleiro(cst13, _G), solucao(_G, _S), imprimir(_S).
+
+Resultado esperado (primeira solução; digitar ; mostra a próxima):
+5 1 2 | 3 4 6 | 7 8 9
+3 4 6 | 7 8 9 | 1 2 5
+7 8 9 | 1 2 5 | 3 4 6
+------+-------+------
+1 2 3 | 4 5 7 | 9 6 8
+4 5 7 | 6 9 8 | 2 1 3
+6 9 8 | 2 1 3 | 4 5 7
+------+-------+------
+2 3 5 | 8 7 1 | 6 9 4
+8 6 1 | 9 3 4 | 5 7 2
+9 7 4 | 5 6 2 | 8 3 1
+true ;
+
+5 1 2 | 3 4 6 | 7 8 9
+3 4 6 | 7 8 9 | 1 2 5
+7 8 9 | 1 2 5 | 3 4 6
+------+-------+------
+1 2 3 | 4 5 7 | 9 6 8
+4 5 7 | 6 9 8 | 2 1 3
+6 9 8 | 2 1 3 | 4 5 7
+------+-------+------
+2 3 5 | 8 7 1 | 6 9 4
+8 6 4 | 9 3 2 | 5 7 1
+9 7 1 | 5 6 4 | 8 3 2
+true
+
+Explicação: com uma só pista há muitas soluções. O ; retoma o backtracking
+da última escolha (só as duas últimas linhas mudam), sempre com 5 em (1,1).
+*/
